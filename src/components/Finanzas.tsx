@@ -33,6 +33,9 @@ export default function Finanzas() {
           </div>
         </div>
         {error && <p className="aviso" role="alert">Algo falló: {error} <button onClick={() => setError('')}>Cerrar</button></p>}
+        <div className="registrar-top">
+          <Registrar deudas={datos.deudas} acciones={acciones} />
+        </div>
         <div className="hero">
           <Resumen c={c} />
           <PuedoGastar c={cHoy} />
@@ -40,7 +43,7 @@ export default function Finanzas() {
       </div></header>
 
       <section className="band"><div className="wrap">
-        <Coach c={c} cargando={cargando} />
+        <Tarjetas c={c} acciones={acciones} cargando={cargando} hayDeudas={datos.deudas.length > 0} />
       </div></section>
 
       <section className="band lav"><div className="wrap">
@@ -48,11 +51,10 @@ export default function Finanzas() {
       </div></section>
 
       <section className="band"><div className="wrap">
-        <Tarjetas c={c} acciones={acciones} cargando={cargando} hayDeudas={datos.deudas.length > 0} />
+        <Coach c={c} cargando={cargando} />
       </div></section>
 
-      <section className="band crema"><div className="wrap dos">
-        <Registrar deudas={datos.deudas} acciones={acciones} />
+      <section className="band crema"><div className="wrap">
         <Movimientos movs={c.movs} acciones={acciones} cargando={cargando} />
       </div></section>
 
