@@ -49,6 +49,11 @@ create table if not exists ajustes (
 create index if not exists cuotas_deuda on cuotas (deuda_id, fecha);
 create index if not exists movimientos_fecha on movimientos (user_id, fecha);
 
+-- Permiso para que tu usuario (ya con sesión) use las tablas. Los proyectos nuevos
+-- de Supabase no lo dan solos; RLS de abajo decide qué filas ve cada quien.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on deudas, cuotas, movimientos, ajustes to authenticated;
+
 alter table deudas enable row level security;
 alter table cuotas enable row level security;
 alter table movimientos enable row level security;
