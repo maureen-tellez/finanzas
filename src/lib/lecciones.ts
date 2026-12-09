@@ -1,0 +1,10 @@
+export const LECCIONES: [string, string][] = [
+  ['La tarjeta es una cubeta con hoyo', 'Imagina que llenas una cubeta de agua, pero tiene un hoyito abajo: eso son los intereses. Si solo pagas el mínimo, echas agua y el hoyo se la va tragando; la cubeta casi no baja. Pagar más del mínimo es tapar el hoyo con el dedo: por fin se nota que avanzas.'],
+  ['El colchón es tu llanta de refacción', 'Nadie compra una llanta de refacción porque quiera ponchar. La trae por si acaso. Tu ahorro de emergencia es igual: cuando algo se rompe o te enfermas, no tienes que sacar la tarjeta. Empieza con poquito: un mes de gastos básicos ya es una llanta.'],
+  ['50/30/20 es como servir un plato', 'Mitad del plato verduras (lo que necesitas: renta, comida, transporte), un tercio lo rico (gustos) y el resto proteína para mañana (ahorro y deudas). Si el postre se come medio plato, algo más se queda sin lugar.'],
+  ['La bola de nieve', 'Una deuda con interés es una bola de nieve rodando cuesta abajo: cada mes agarra más nieve sola. Por eso conviene atacar primero la de interés más alto mientras a las demás les das el pago mínimo.'],
+  ['El gasto hormiga', 'Una hormiga no se lleva tu comida, pero mil hormigas sí. Un café de $50 diario son $1,500 al mes; una suscripción de $239 que ni usas, casi $3,000 al año. No se trata de nunca comprar, sino de saber que lo estás escogiendo.'],
+  ['Págate primero', 'Cuando te llega el dinero, imagina que tú eres la primera en la fila para cobrar. Aparta tus pagos y tu ahorro ese mismo día; lo que queda es lo que puedes gastar. Si esperas a “lo que sobre”, casi nunca sobra.'],
+  ['La mochila con piedras', 'Cada deuda es una piedra en tu mochila. Con pocas, caminas sin problema; si le sigues metiendo, llega un punto en que ya no avanzas. Antes de pedir otro préstamo, pregúntate: ¿esta piedra la puedo cargar con lo que gano hoy?'],
+  ['Regla de las 24 horas', 'Para un gusto que no estaba planeado, espera un día. Si mañana lo sigues queriendo y “¿Puedo gastar?” dice que sí, adelante. La mayoría de los antojos se desinflan solitos, como globo de fiesta.'],
+]

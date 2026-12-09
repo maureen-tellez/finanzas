@@ -1,0 +1,107 @@
+/* Paleta: deep olive #505A42, lavender #C8BBD6, cream #F1E9DA */
+:root {
+  color-scheme: light dark;
+  --olivo: #505A42; --olivo-osc: #3d4532; --lav: #C8BBD6; --lav-fuerte: #9884b3; --crema: #F1E9DA;
+  --bg: light-dark(#F8F4EC, #1b1f16); --card: light-dark(#FFFDF8, #262b20); --tinta: light-dark(#2a2f22, #F1E9DA);
+  --mute: light-dark(#6b705f, #b5b8a6); --linea: light-dark(#e4dccb, #3a4130); --suave: light-dark(#F1E9DA, #20251b);
+  --gastado: #a7ae93; --colchon: #d8c79e; --no: light-dark(#9b3d4b, #e58a97); --ojo: light-dark(#7d5fa3, #c8bbd6); --si: light-dark(#505A42, #b9c79c);
+  --serif: 'DM Serif Display', Georgia, serif;
+}
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--tinta); font: 16px/1.55 'DM Sans', system-ui, sans-serif; overflow-x: clip; -webkit-text-size-adjust: 100% }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(34px, 6vw, 52px) } h2 { font-size: 30px; margin-bottom: 4px } h3 { font-size: 22px }
+p { margin: 6px 0 }
+.small { font-size: 14px } .mute { color: var(--mute) } .der { text-align: right }
+.band { padding: clamp(28px, 4vw, 56px) max(5vw, 16px) }
+.top { background: var(--olivo); color: var(--crema); padding-top: max(env(safe-area-inset-top), 24px) }
+.lav { background: color-mix(in srgb, var(--lav) 45%, var(--bg)) } .crema { background: var(--suave) }
+.wrap { max-width: 1180px; margin: 0 auto }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start }
+.centro { min-height: 100vh; display: grid; place-items: center; padding: 20px }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap }
+.mnav { display: flex; align-items: center; gap: 6px }
+.mnav button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid #6f7a5c; background: transparent; color: var(--crema); font-size: 22px; cursor: pointer }
+.mnav span { min-width: 150px; text-align: center; font-weight: 700 }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); margin-top: 24px; align-items: start }
+.suave { color: #d9d3c2 }
+.grande { font-family: var(--serif); font-size: clamp(54px, 11vw, 96px); line-height: 1; margin: 8px 0 6px; white-space: nowrap }
+.grande.rojo { color: #f0b5bd }
+.sobre { display: flex; height: 24px; border-radius: 8px; overflow: hidden; background: var(--olivo-osc); margin: 20px 0 12px }
+.sobre div { height: 100%; transition: width .4s ease }
+.leyenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; font-size: 15px }
+.leyenda div { display: flex; justify-content: space-between; gap: 8px } .leyenda b { white-space: nowrap }
+.leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px }
+.card { background: var(--card); color: var(--tinta); border: 1px solid var(--linea); border-radius: 22px; padding: 22px }
+.top .card { border: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, .22) }
+.login { width: min(420px, 100%) }
+label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 4px }
+input, select { font: inherit; font-size: 16px; width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--suave); color: var(--tinta) }
+input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--olivo); margin: 0 }
+:focus-visible { outline: 3px solid var(--lav-fuerte); outline-offset: 2px }
+.fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px }
+.btn { font: inherit; font-weight: 700; min-height: 46px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--olivo); color: var(--crema); cursor: pointer; margin-top: 14px }
+.btn:disabled { opacity: .6; cursor: default }
+.btn.alt { background: transparent; color: var(--tinta); border: 1px solid var(--linea) }
+.btn.acento { background: var(--lav); color: #2a2f22 }
+.btn.peligro { color: var(--no) }
+.botones { display: flex; gap: 10px; flex-wrap: wrap }
+.link { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 10px 0; min-height: 44px }
+.veredicto { margin-top: 16px; border-radius: 14px; padding: 16px; background: var(--suave) }
+.palabra { font-family: var(--serif); font-size: 48px; line-height: 1 }
+.v-no .palabra { color: var(--no) } .v-piensalo .palabra { color: var(--ojo) } .v-si .palabra { color: var(--si) }
+.consejos { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px }
+.consejos li { background: var(--card); border: 1px solid var(--linea); border-left: 6px solid var(--mute); border-radius: 14px; padding: 12px 16px }
+.consejos .mal { border-left-color: var(--no) } .consejos .ojo { border-left-color: var(--lav-fuerte) } .consejos .bien { border-left-color: var(--olivo) }
+.vacio { padding: 20px; text-align: center; color: var(--mute); background: var(--suave); border-radius: 14px; margin-top: 12px }
+.cabeza { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
+.pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--suave); white-space: nowrap }
+.mediano { font-family: var(--serif); font-size: 30px; line-height: 1.1; white-space: nowrap }
+.prestamos { display: grid; gap: 16px; margin-top: 14px }
+.prestamo .cifras { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 10px; flex-wrap: wrap }
+.barrita { position: relative; height: 22px; background: var(--suave); border: 1px solid var(--linea); border-radius: 99px; overflow: hidden; margin: 6px 0 }
+.barrita > div { height: 100%; background: var(--olivo); border-radius: 99px; transition: width .6s cubic-bezier(.2, .8, .2, 1) }
+.barrita .marca { position: absolute; top: 4px; bottom: 4px; width: 2px; background: color-mix(in srgb, var(--crema) 70%, transparent) }
+.barrita.chica { height: 12px }
+.siguiente { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--lav) 40%, var(--card)) }
+.siguiente .btn { margin: 0 }
+.siguiente.vencida { background: color-mix(in srgb, var(--no) 18%, var(--card)) }
+.siguiente.listo { justify-content: center }
+.cuotas { list-style: none; padding: 0; margin: 4px 0 0 }
+.cuotas li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--linea) }
+.cuotas label { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 400; font-size: 16px; min-height: 48px; cursor: pointer; flex: 1 }
+.cuotas .pagada span { color: var(--mute); text-decoration: line-through }
+.cuotas .vencida span { color: var(--no); font-weight: 700 }
+.monto { font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px }
+.tarjeta .mes { margin-top: 12px }
+.urgente { color: var(--no); font-weight: 700 }
+.abono { display: flex; gap: 8px; flex-wrap: wrap; align-items: end } .abono input { flex: 1 1 120px; margin-top: 14px } .abono .btn { flex: none }
+.semilla { margin-top: 14px; border: 2px dashed var(--lav-fuerte) }
+.agregar { margin-top: 18px } .agregar summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center }
+.agregar .card { margin-top: 6px }
+.tabs { display: flex; gap: 6px; background: var(--suave); padding: 4px; border-radius: 14px; margin-top: 10px }
+.tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: transparent; color: var(--mute); cursor: pointer }
+.tabs button[aria-pressed=true] { background: var(--card); color: var(--tinta); box-shadow: 0 1px 4px rgba(0, 0, 0, .12) }
+.buscar { max-width: 220px; background: var(--card) }
+.movs { list-style: none; margin: 10px 0 0; padding: 0 }
+.movs li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea) }
+.entra { color: var(--si) }
+.x { width: 44px; height: 44px; border: 0; background: transparent; color: var(--mute); font-size: 22px; border-radius: 10px; cursor: pointer }
+.regla { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4em; gap: 10px; align-items: center; margin: 12px 0 }
+.pista { position: relative; height: 16px; background: var(--suave); border-radius: 6px }
+.pista div { position: absolute; inset: 0 auto 0 0; border-radius: 6px }
+.pista i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tinta) }
+.leccion { background: var(--card); border-radius: 22px; padding: 24px; font-size: 17px; max-width: 760px; margin-top: 12px; border: 1px solid var(--linea) }
+.leccion h3 { margin-bottom: 8px }
+.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--olivo); color: var(--crema); padding: 10px 12px 10px 18px; border-radius: 14px; display: flex; gap: 12px; align-items: center; z-index: 5; box-shadow: 0 10px 30px rgba(0, 0, 0, .3) }
+.toast button { font: inherit; font-weight: 700; background: var(--lav); color: #2a2f22; border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; cursor: pointer }
+.aviso { background: #f0d8dc; color: #5a1f29; padding: 10px 14px; border-radius: 12px; margin-top: 14px }
+.aviso button { font: inherit; background: none; border: 0; text-decoration: underline; color: inherit; cursor: pointer }
+.error { color: var(--no) }
+.pie { margin-top: 28px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+code { overflow-wrap: anywhere }
+@media (max-width: 860px) { .hero, .dos { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 600px) { .leyenda { grid-template-columns: minmax(0, 1fr) } .fila { grid-template-columns: minmax(0, 1fr) } .regla { grid-template-columns: 7em minmax(0, 1fr) 3.5em } .buscar { max-width: none } }
+@media (prefers-reduced-motion: reduce) { .sobre div, .barrita > div { transition: none } }
