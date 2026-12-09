@@ -39,6 +39,9 @@ p { margin: 6px 0 }
 .registrar-top .card { border: 0; box-shadow: 0 18px 40px rgba(0, 0, 0, .22) }
 label { display: block; font-size: 14px; font-weight: 700; margin: 12px 0 4px }
 input, select { font: inherit; font-size: 16px; width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--suave); color: var(--tinta) }
+/* iOS: el campo de fecha tiene un ancho propio que se sale de la tarjeta */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; line-height: 44px }
+input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0 }
 input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--olivo); margin: 0 }
 :focus-visible { outline: 3px solid var(--lav-fuerte); outline-offset: 2px }
 .fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px }
