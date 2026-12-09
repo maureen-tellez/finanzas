@@ -86,7 +86,7 @@ input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--olivo); ma
 .agregar { margin-top: 18px } .agregar summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center }
 .agregar .card { margin-top: 6px }
 .tabs { display: flex; gap: 6px; background: var(--suave); padding: 4px; border-radius: 14px; margin-top: 10px }
-.tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: transparent; color: var(--mute); cursor: pointer }
+.tabs button { flex: 1; min-height: 42px; padding: 0 6px; line-height: 1.15; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: transparent; color: var(--mute); cursor: pointer }
 .tabs button[aria-pressed=true] { background: var(--card); color: var(--tinta); box-shadow: 0 1px 4px rgba(0, 0, 0, .12) }
 .buscar { max-width: 220px; background: var(--card) }
 .movs { list-style: none; margin: 10px 0 0; padding: 0 }
@@ -110,3 +110,4 @@ code { overflow-wrap: anywhere }
 @media (max-width: 860px) { .hero, .dos { grid-template-columns: minmax(0, 1fr) } }
 @media (max-width: 600px) { .leyenda { grid-template-columns: minmax(0, 1fr) } .fila { grid-template-columns: minmax(0, 1fr) } .regla { grid-template-columns: 7em minmax(0, 1fr) 3.5em } .buscar { max-width: none } }
 @media (prefers-reduced-motion: reduce) { .sobre div, .barrita > div { transition: none } }
+.pagocuota { background: var(--suave); border-radius: 12px; padding: 12px 14px; margin-top: 12px }

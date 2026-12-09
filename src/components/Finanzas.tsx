@@ -34,7 +34,7 @@ export default function Finanzas() {
         </div>
         {error && <p className="aviso" role="alert">Algo falló: {error} <button onClick={() => setError('')}>Cerrar</button></p>}
         <div className="registrar-top">
-          <Registrar deudas={datos.deudas} acciones={acciones} />
+          <Registrar deudas={datos.deudas} cuotas={datos.cuotas} acciones={acciones} />
         </div>
         <div className="hero">
           <Resumen c={c} />
