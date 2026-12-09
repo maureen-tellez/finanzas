@@ -32,4 +32,7 @@ export const GASTOS: [string, Grupo][] = [
   ['Pago de deuda', 'deuda'], ['Ahorro', 'ahorro'],
 ]
 export const INGRESOS = ['Ingreso extra', 'Sueldo', 'Otro ingreso']
+/** Gasto hecho con tarjeta (no es abono): sube lo que debes en esa tarjeta, no sale efectivo. */
+export const esCompraConTarjeta = (m: { tipo: string; categoria: string; deuda_id: string | null; cuota_id: string | null }) =>
+  m.tipo === 'gasto' && !!m.deuda_id && !m.cuota_id && m.categoria !== 'Pago de deuda'
 export const grupoDe = (c: string): Grupo => (GASTOS.find(g => g[0] === c) || ['', 'gusto'])[1]

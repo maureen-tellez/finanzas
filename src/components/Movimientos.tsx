@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Movimiento } from '../lib/tipos'
+import type { Movimiento, Deuda } from '../lib/tipos'
+import { esCompraConTarjeta } from '../lib/tipos'
 import type { Acciones } from '../lib/datos'
 import { money, fechaCorta } from '../lib/fmt'
 
-export default function Movimientos({ movs, acciones, cargando }: { movs: Movimiento[]; acciones: Acciones; cargando: boolean }) {
+export default function Movimientos({ movs, deudas, acciones, cargando }: { movs: Movimiento[]; deudas: Deuda[]; acciones: Acciones; cargando: boolean }) {
+  const nombre = (id: string | null) => deudas.find(d => d.id === id)?.nombre ?? 'tarjeta'
   const [q, setQ] = useState('')
   const [borrado, setBorrado] = useState<Movimiento | null>(null)
   const timer = useRef<number>(0)
@@ -37,7 +39,7 @@ export default function Movimientos({ movs, acciones, cargando }: { movs: Movimi
         <ul className="movs">
           {lista.map(m => (
             <li key={m.id}>
-              <div><div>{m.nota || m.categoria}</div><div className="small mute">{fechaCorta(m.fecha)} · {m.categoria}</div></div>
+              <div><div>{m.nota || m.categoria}</div><div className="small mute">{fechaCorta(m.fecha)} · {m.categoria}{esCompraConTarjeta(m) && <span className="pill tarjeta-pill">💳 {nombre(m.deuda_id)}</span>}</div></div>
               <div className={`monto ${m.tipo === 'ingreso' ? 'entra' : ''}`}>{m.tipo === 'ingreso' ? '+' : '−'}{money(m.monto)}</div>
               <button className="x" onClick={() => borrar(m)} aria-label={`Borrar ${m.nota || m.categoria}`}>×</button>
             </li>

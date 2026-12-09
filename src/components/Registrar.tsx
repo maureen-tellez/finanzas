@@ -13,6 +13,7 @@ export default function Registrar({ deudas, cuotas, acciones }: { deudas: Deuda[
   const [cat, setCat] = useState(GASTOS[1][0])
   const [deudaId, setDeudaId] = useState('')
   const [nota, setNota] = useState('')
+  const [pagoCon, setPagoCon] = useState('') // '' = efectivo o débito; si no, id de la tarjeta
   const [msg, setMsg] = useState('')
   const [guardando, setGuardando] = useState(false)
 
@@ -45,7 +46,8 @@ export default function Registrar({ deudas, cuotas, acciones }: { deudas: Deuda[
     } else {
       const x = parseFloat(monto)
       if (!(x > 0)) { setMsg('Escribe un monto mayor a cero.'); setGuardando(false); return }
-      ok = await acciones.agregarMov({ tipo, monto: x, categoria: cat, nota: nota.trim(), fecha: fecha || hoy(), deuda_id: null, cuota_id: null })
+      const tarjeta = tipo === 'gasto' && deudas.some(d => d.id === pagoCon && d.tipo === 'tarjeta') ? pagoCon : null
+      ok = await acciones.agregarMov({ tipo, monto: x, categoria: cat, nota: nota.trim(), fecha: fecha || hoy(), deuda_id: tarjeta, cuota_id: null })
     }
     setGuardando(false)
     if (ok) { setMonto(''); setNota(''); setMsg('Guardado ✓') }
@@ -88,6 +90,16 @@ export default function Registrar({ deudas, cuotas, acciones }: { deudas: Deuda[
           <select id="rCat" value={cat} onChange={e => setCat(e.target.value)}>
             {(tipo === 'gasto' ? GASTOS.map(g => g[0]).filter(c => c !== 'Pago de deuda') : INGRESOS).map(c => <option key={c}>{c}</option>)}
           </select>
+        </>
+      )}
+      {tipo === 'gasto' && (
+        <>
+          <label htmlFor="rPagoCon">¿Cómo pagaste?</label>
+          <select id="rPagoCon" value={pagoCon} onChange={e => setPagoCon(e.target.value)}>
+            <option value="">Efectivo o débito</option>
+            {deudas.filter(d => d.tipo === 'tarjeta').map(d => <option key={d.id} value={d.id}>Tarjeta de crédito: {d.nombre}</option>)}
+          </select>
+          {pagoCon && <p className="small aviso-suave">Con tarjeta no sale dinero hoy, pero lo debes: se suma al saldo de {deudas.find(d => d.id === pagoCon)?.nombre} y a lo que tienes que pagar este mes.</p>}
         </>
       )}
       {tipo === 'ingreso' && <p className="small mute">Tu ingreso fijo ya se suma solo cada mes. Aquí registra solo lo extra.</p>}

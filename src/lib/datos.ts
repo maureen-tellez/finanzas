@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { Datos, Deuda, Cuota, Movimiento, Ajustes } from './tipos'
+import { esCompraConTarjeta } from './tipos'
 import { hoy } from './fmt'
 import { TARJETAS, PRESTAMO, INGRESO_FIJO } from './semilla'
 
@@ -62,13 +63,22 @@ export function useDatos() {
     agregarMov: (m: NuevoMov) => hacer(async () => {
       ok(await sb().from('movimientos').insert(m))
       const d = deudaDe(m.deuda_id)
-      if (d && d.tipo === 'tarjeta' && m.tipo === 'gasto') ok(await sb().from('deudas').update({ saldo: Math.max(0, d.saldo - m.monto) }).eq('id', d.id))
+      if (d && d.tipo === 'tarjeta' && m.tipo === 'gasto') {
+        // Compra con tarjeta: debes más. Abono: debes menos.
+        const saldo = esCompraConTarjeta(m) ? d.saldo + m.monto : Math.max(0, d.saldo - m.monto)
+        ok(await sb().from('deudas').update({ saldo, saldo_original: Math.max(d.saldo_original, saldo) }).eq('id', d.id))
+      }
       if (m.cuota_id) ok(await sb().from('cuotas').update({ pagada: true, pagada_en: m.fecha }).eq('id', m.cuota_id))
     }),
     borrarMov: (m: Movimiento) => hacer(async () => {
       ok(await sb().from('movimientos').delete().eq('id', m.id))
       const d = deudaDe(m.deuda_id)
-      if (d && d.tipo === 'tarjeta' && m.tipo === 'gasto') ok(await sb().from('deudas').update({ saldo: d.saldo + m.monto }).eq('id', d.id))
+      if (d && d.tipo === 'tarjeta' && m.tipo === 'gasto') {
+        if (esCompraConTarjeta(m)) {
+          const saldo = Math.max(0, d.saldo - m.monto)
+          ok(await sb().from('deudas').update({ saldo, saldo_original: Math.max(saldo, d.saldo_original - m.monto) }).eq('id', d.id))
+        } else ok(await sb().from('deudas').update({ saldo: d.saldo + m.monto }).eq('id', d.id))
+      }
       if (m.cuota_id) ok(await sb().from('cuotas').update({ pagada: false, pagada_en: null }).eq('id', m.cuota_id))
     }),
     /** “Ya lo pagué” en una cuota: registra el pago como gasto y llena la barrita. */

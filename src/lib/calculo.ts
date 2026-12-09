@@ -1,9 +1,10 @@
 import type { Datos, Deuda, Cuota } from './tipos'
-import { grupoDe } from './tipos'
+import { grupoDe, esCompraConTarjeta } from './tipos'
 import { mesKey, hoy } from './fmt'
 
 export type DeudaMes = Deuda & {
   pagadoMes: number   // lo que abonaste este mes
+  comprasMes: number  // lo que compraste con esta tarjeta este mes
   tocaMes: number     // lo que te toca pagar este mes
   falta: number       // lo que falta pagar este mes
   dia: number | null  // día del siguiente pago pendiente del mes
@@ -22,15 +23,19 @@ export function calcular(d: Datos, y: number, m: number) {
   const movs = d.movs.filter(x => x.fecha.slice(0, 7) === mk)
 
   let inc = d.ajustes.ingreso_fijo || 0
-  let out = 0
+  let out = 0, conTarjeta = 0
   const g = { nec: 0, gusto: 0, deuda: 0, ahorro: 0 }
   for (const x of movs) {
     if (x.tipo === 'ingreso') inc += x.monto
+    else if (esCompraConTarjeta(x)) { conTarjeta += x.monto; g[grupoDe(x.categoria)] += x.monto }
     else { out += x.monto; g[grupoDe(x.categoria)] += x.monto }
   }
 
   const deudas: DeudaMes[] = d.deudas.map(de => {
-    const pagadoMes = movs.filter(x => x.deuda_id === de.id && x.tipo === 'gasto').reduce((s, x) => s + x.monto, 0)
+    const deEsta = movs.filter(x => x.deuda_id === de.id && x.tipo === 'gasto')
+    const pagadoMes = deEsta.filter(x => !esCompraConTarjeta(x)).reduce((s, x) => s + x.monto, 0)
+    // Lo que compraste con la tarjeta este mes también se tiene que pagar (si no, genera intereses).
+    const comprasMes = deEsta.filter(esCompraConTarjeta).reduce((s, x) => s + x.monto, 0)
     const cuotas = d.cuotas.filter(c => c.deuda_id === de.id).sort((a, b) => a.numero - b.numero)
     let tocaMes: number, falta: number, dia: number | null, saldoHoy: number, totalOriginal: number
     let vencidas: Cuota[] = []
@@ -46,7 +51,7 @@ export function calcular(d: Datos, y: number, m: number) {
       saldoHoy = cuotas.filter(c => !c.pagada).reduce((s, c) => s + c.monto, 0)
       totalOriginal = cuotas.reduce((s, c) => s + c.monto, 0)
     } else {
-      tocaMes = Math.min(de.pago_mensual, de.saldo + pagadoMes)
+      tocaMes = Math.min(de.pago_mensual + comprasMes, de.saldo + pagadoMes)
       falta = Math.max(0, tocaMes - pagadoMes)
       if (falta < 0.5) falta = 0
       dia = falta > 0 ? de.dia_pago : null
@@ -54,7 +59,7 @@ export function calcular(d: Datos, y: number, m: number) {
       totalOriginal = Math.max(de.saldo_original, de.saldo)
     }
     const dias = actual && dia !== null ? dia - now.getDate() : null
-    return { ...de, pagadoMes, tocaMes, falta, dia, dias, saldoHoy, totalOriginal, cuotas, vencidas }
+    return { ...de, pagadoMes, comprasMes, tocaMes, falta, dia, dias, saldoHoy, totalOriginal, cuotas, vencidas }
   })
 
   const pendiente = deudas.reduce((s, x) => s + x.falta, 0)
@@ -62,7 +67,7 @@ export function calcular(d: Datos, y: number, m: number) {
   const libre = inc - out - pendiente - colchon
   const pagosDeudaMes = deudas.reduce((s, x) => s + x.tocaMes, 0)
   const deben = deudas.reduce((s, x) => s + x.saldoHoy, 0)
-  return { movs, inc, out, g, deudas, pendiente, colchon, libre, pagosDeudaMes, deben, actual }
+  return { movs, inc, out, conTarjeta, g, deudas, pendiente, colchon, libre, pagosDeudaMes, deben, actual }
 }
 export type Calculo = ReturnType<typeof calcular>
 
@@ -76,6 +81,10 @@ export function consejos(c: Calculo, money: (n: number) => string): Consejo[] {
   else if (c.inc > 0 && sinGustos < 0) t.push({ tono: 'mal', texto: `Aunque no gastaras nada más, a tus ingresos de este mes les faltan ${money(-sinGustos)} para cubrir todos tus pagos. Hoy no toca ningún gusto: busca un ingreso extra o habla con quien te prestó antes de la fecha.` })
   else if (c.inc > 0 && c.libre < 0) t.push({ tono: 'ojo', texto: 'Tus pagos sí alcanzan, pero no queda para tu colchón de ahorro. Cuida cada peso que queda.' })
 
+  if (c.conTarjeta > 0) {
+    const cuales = c.deudas.filter(d => d.comprasMes > 0).map(d => `${d.nombre} (${money(d.comprasMes)})`).join(', ')
+    t.push({ tono: 'mal', texto: `Este mes compraste ${money(c.conTarjeta)} con tarjeta: ${cuales}. Eso no es dinero gratis: ya lo sumé a lo que tienes que pagar. Mientras tengas deudas, mejor paga en efectivo o débito.` })
+  }
   for (const d of c.deudas) {
     for (const v of d.vencidas) t.push({ tono: 'mal', texto: `El pago ${v.numero} de ${d.nombre} (${money(v.monto)}) ya venció. Págalo lo antes posible y márcalo con “Ya lo pagué”.` })
     if (d.falta <= 0 || d.dias === null || d.vencidas.length) continue

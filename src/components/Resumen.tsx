@@ -23,6 +23,7 @@ export default function Resumen({ c }: { c: Calculo }) {
       <div className="leyenda">
         <div><span><i style={{ background: 'transparent', border: '2px solid var(--crema)' }} />Entró</span><b>{money(c.inc)}</b></div>
         {partes.map(p => <div key={p[0]}><span><i style={{ background: p[2] }} />{p[0]}</span><b>{money(p[1])}</b></div>)}
+        {c.conTarjeta > 0 && <div><span>💳 Comprado con tarjeta <small>(ya va en “por pagar”)</small></span><b>{money(c.conTarjeta)}</b></div>}
       </div>
     </div>
   )

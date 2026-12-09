@@ -55,7 +55,7 @@ export default function Finanzas() {
       </div></section>
 
       <section className="band crema"><div className="wrap">
-        <Movimientos movs={c.movs} acciones={acciones} cargando={cargando} />
+        <Movimientos movs={c.movs} deudas={datos.deudas} acciones={acciones} cargando={cargando} />
       </div></section>
 
       <section className="band"><div className="wrap">

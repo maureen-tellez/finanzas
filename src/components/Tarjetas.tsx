@@ -57,6 +57,7 @@ function Tarjeta({ t, acciones, editar }: { t: DeudaMes; acciones: Acciones; edi
       <div className="mute small">debes en total · {Math.round(pctTotal)}% pagado</div>
       <div className="mes">
         <div className="small">Este mes: {money(t.pagadoMes)} de {money(t.tocaMes)}</div>
+        {t.comprasMes > 0 && <div className="small urgente">💳 Compraste {money(t.comprasMes)} con esta tarjeta este mes</div>}
         <div className="barrita chica"><div style={{ width: `${pctMes}%` }} /></div>
         <div className={`small ${urgente ? 'urgente' : 'mute'}`}>
           {t.saldo <= 0 ? '¡Liquidada! 🎉' : t.falta <= 0 ? 'Pago del mes cubierto ✓' : `Faltan ${money(t.falta)} · día ${t.dia_pago}${t.dias !== null ? (t.dias < 0 ? ' (ya pasó)' : t.dias === 0 ? ' (hoy)' : ` (en ${t.dias} ${t.dias === 1 ? 'día' : 'días'})`) : ''}`}
