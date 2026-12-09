@@ -21,7 +21,17 @@ export type Movimiento = {
   created_at: string
 }
 export type Ajustes = { ingreso_fijo: number; colchon: number }
-export type Datos = { deudas: Deuda[]; cuotas: Cuota[]; movs: Movimiento[]; ajustes: Ajustes }
+export type Fijo = {
+  id: string
+  nombre: string
+  monto: number
+  dia: number
+  categoria: string
+  deuda_id: string | null // null = efectivo o débito
+  inicio: string
+  cancelado_en: string | null
+}
+export type Datos = { deudas: Deuda[]; cuotas: Cuota[]; movs: Movimiento[]; ajustes: Ajustes; fijos: Fijo[]; sinTablaFijos?: boolean }
 
 export type Grupo = 'nec' | 'gusto' | 'deuda' | 'ahorro'
 export const GASTOS: [string, Grupo][] = [

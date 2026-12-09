@@ -61,3 +61,5 @@ ingreso fijo + ingresos extra del mes
 - `src/lib/lecciones.ts`: las lecciones con analogías.
 - `src/components/Prestamos.tsx`: la sección de préstamos con la barrita.
 - `supabase/schema.sql`: tablas y seguridad (cada fila solo la ve su dueña).
+- `supabase/cambios/`: cambios para correr en un proyecto que ya existía (001 permisos, 002 gastos fijos).
+- `src/components/GastosFijos.tsx`: suscripciones y cargos que se repiten cada mes.

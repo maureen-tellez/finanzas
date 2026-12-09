@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import type { Datos, Deuda, Cuota, Movimiento, Ajustes } from './tipos'
+import type { Datos, Deuda, Cuota, Movimiento, Ajustes, Fijo } from './tipos'
 import { esCompraConTarjeta } from './tipos'
 import { hoy } from './fmt'
 import { TARJETAS, PRESTAMO, INGRESO_FIJO } from './semilla'
 
-const VACIO: Datos = { deudas: [], cuotas: [], movs: [], ajustes: { ingreso_fijo: 0, colchon: 10 } }
+const VACIO: Datos = { deudas: [], cuotas: [], movs: [], ajustes: { ingreso_fijo: 0, colchon: 10 }, fijos: [] }
 const num = (v: unknown) => Number(v) || 0
 
 function sb() {
@@ -29,17 +29,22 @@ export function useDatos() {
   const cargar = useCallback(async () => {
     try {
       const s = sb()
-      const [d, c, m, a] = await Promise.all([
+      const [d, c, m, a, f] = await Promise.all([
         s.from('deudas').select('*').order('created_at'),
         s.from('cuotas').select('*').order('numero'),
         s.from('movimientos').select('*').order('fecha', { ascending: false }),
         s.from('ajustes').select('*').maybeSingle(),
+        s.from('fijos').select('*').order('dia'),
       ])
+      // Si aún no corres cambios/002_gastos_fijos.sql, la app sigue funcionando sin esa sección.
+      const sinTablaFijos = !!f.error
       setDatos({
         deudas: (ok(d) ?? []).map((x: Deuda) => ({ ...x, saldo: num(x.saldo), saldo_original: num(x.saldo_original), pago_mensual: num(x.pago_mensual), interes: num(x.interes) })),
         cuotas: (ok(c) ?? []).map((x: Cuota) => ({ ...x, monto: num(x.monto) })),
         movs: (ok(m) ?? []).map((x: Movimiento) => ({ ...x, monto: num(x.monto) })),
         ajustes: a.data ? { ingreso_fijo: num(a.data.ingreso_fijo), colchon: num(a.data.colchon) } : VACIO.ajustes,
+        fijos: sinTablaFijos ? [] : (f.data ?? []).map((x: Fijo) => ({ ...x, monto: num(x.monto) })),
+        sinTablaFijos,
       })
       setError('')
     } catch (e) {
@@ -95,6 +100,14 @@ export function useDatos() {
       const nueva = ok(await sb().from('deudas').insert(d).select('id').single()) as { id: string }
       if (cuotas?.length) ok(await sb().from('cuotas').insert(cuotas.map(([fecha, monto], i) => ({ deuda_id: nueva.id, numero: i + 1, fecha, monto }))))
     }),
+    guardarFijo: (f: Omit<Fijo, 'id' | 'inicio' | 'cancelado_en'>, id?: string) => hacer(async () => {
+      if (id) ok(await sb().from('fijos').update(f).eq('id', id))
+      else ok(await sb().from('fijos').insert(f))
+    }),
+    cancelarFijo: (id: string, cancelado: boolean) => hacer(async () => {
+      ok(await sb().from('fijos').update({ cancelado_en: cancelado ? hoy() : null }).eq('id', id))
+    }),
+    borrarFijo: (id: string) => hacer(async () => { ok(await sb().from('fijos').delete().eq('id', id)) }),
     borrarDeuda: (id: string) => hacer(async () => { ok(await sb().from('deudas').delete().eq('id', id)) }),
     guardarAjustes: (a: Ajustes) => hacer(async () => {
       const { data } = await sb().auth.getUser()

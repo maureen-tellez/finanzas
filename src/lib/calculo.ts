@@ -31,11 +31,25 @@ export function calcular(d: Datos, y: number, m: number) {
     else { out += x.monto; g[grupoDe(x.categoria)] += x.monto }
   }
 
+  // Gastos fijos que tocan este mes: ya empezaron y no se cancelaron antes del día de cobro.
+  const fijos = d.fijos.filter(f => {
+    const cobro = `${mk}-${String(f.dia).padStart(2, '0')}`
+    return f.inicio.slice(0, 7) <= mk && (!f.cancelado_en || f.cancelado_en > cobro)
+  })
+  let fijosEfectivo = 0
+  for (const f of fijos) {
+    g[grupoDe(f.categoria)] += f.monto
+    if (!f.deuda_id) fijosEfectivo += f.monto
+  }
+  const fijosTotal = fijos.reduce((s, f) => s + f.monto, 0)
+
   const deudas: DeudaMes[] = d.deudas.map(de => {
     const deEsta = movs.filter(x => x.deuda_id === de.id && x.tipo === 'gasto')
     const pagadoMes = deEsta.filter(x => !esCompraConTarjeta(x)).reduce((s, x) => s + x.monto, 0)
     // Lo que compraste con la tarjeta este mes también se tiene que pagar (si no, genera intereses).
-    const comprasMes = deEsta.filter(esCompraConTarjeta).reduce((s, x) => s + x.monto, 0)
+    // Los gastos fijos cargados a esta tarjeta no están en su saldo guardado: se suman aparte.
+    const fijosTarjeta = fijos.filter(f => f.deuda_id === de.id).reduce((s, f) => s + f.monto, 0)
+    const comprasMes = deEsta.filter(esCompraConTarjeta).reduce((s, x) => s + x.monto, 0) + fijosTarjeta
     const cuotas = d.cuotas.filter(c => c.deuda_id === de.id).sort((a, b) => a.numero - b.numero)
     let tocaMes: number, falta: number, dia: number | null, saldoHoy: number, totalOriginal: number
     let vencidas: Cuota[] = []
@@ -51,7 +65,7 @@ export function calcular(d: Datos, y: number, m: number) {
       saldoHoy = cuotas.filter(c => !c.pagada).reduce((s, c) => s + c.monto, 0)
       totalOriginal = cuotas.reduce((s, c) => s + c.monto, 0)
     } else {
-      tocaMes = Math.min(de.pago_mensual + comprasMes, de.saldo + pagadoMes)
+      tocaMes = Math.min(de.pago_mensual + comprasMes, de.saldo + pagadoMes + fijosTarjeta)
       falta = Math.max(0, tocaMes - pagadoMes)
       if (falta < 0.5) falta = 0
       dia = falta > 0 ? de.dia_pago : null
@@ -64,10 +78,10 @@ export function calcular(d: Datos, y: number, m: number) {
 
   const pendiente = deudas.reduce((s, x) => s + x.falta, 0)
   const colchon = Math.max(0, inc * (d.ajustes.colchon || 0) / 100 - g.ahorro)
-  const libre = inc - out - pendiente - colchon
+  const libre = inc - out - fijosEfectivo - pendiente - colchon
   const pagosDeudaMes = deudas.reduce((s, x) => s + x.tocaMes, 0)
   const deben = deudas.reduce((s, x) => s + x.saldoHoy, 0)
-  return { movs, inc, out, conTarjeta, g, deudas, pendiente, colchon, libre, pagosDeudaMes, deben, actual }
+  return { movs, inc, out, fijos, fijosEfectivo, fijosTotal, conTarjeta, g, deudas, pendiente, colchon, libre, pagosDeudaMes, deben, actual }
 }
 export type Calculo = ReturnType<typeof calcular>
 
@@ -76,7 +90,8 @@ export type Consejo = { tono: 'mal' | 'ojo' | 'bien'; texto: string }
 export function consejos(c: Calculo, money: (n: number) => string): Consejo[] {
   const t: Consejo[] = []
   if (c.inc === 0) t.push({ tono: 'ojo', texto: 'Aún no hay ingresos este mes. Pon tu ingreso fijo abajo, en “Ajustes”, o registra lo que te entró.' })
-  const sinGustos = c.inc - c.out - c.pendiente
+  const sinGustos = c.inc - c.out - c.fijosEfectivo - c.pendiente
+  if (c.inc > 0 && c.fijosTotal / c.inc > 0.15) t.push({ tono: 'ojo', texto: `Tus gastos fijos (suscripciones) suman ${money(c.fijosTotal)} al mes: el ${Math.round(c.fijosTotal / c.inc * 100)}% de tus ingresos, ${money(c.fijosTotal * 12)} al año. Revisa si todas valen lo que cuestan.` })
   if (c.inc > 0 && c.out > c.inc) t.push({ tono: 'mal', texto: `Este mes ya gastaste ${money(c.out - c.inc)} más de lo que te entró. Hoy no toca gastar en gustos: solo lo indispensable.` })
   else if (c.inc > 0 && sinGustos < 0) t.push({ tono: 'mal', texto: `Aunque no gastaras nada más, a tus ingresos de este mes les faltan ${money(-sinGustos)} para cubrir todos tus pagos. Hoy no toca ningún gusto: busca un ingreso extra o habla con quien te prestó antes de la fecha.` })
   else if (c.inc > 0 && c.libre < 0) t.push({ tono: 'ojo', texto: 'Tus pagos sí alcanzan, pero no queda para tu colchón de ahorro. Cuida cada peso que queda.' })

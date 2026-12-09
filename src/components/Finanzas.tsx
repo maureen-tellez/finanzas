@@ -7,6 +7,7 @@ import Resumen from './Resumen'
 import PuedoGastar from './PuedoGastar'
 import Coach from './Coach'
 import Prestamos from './Prestamos'
+import GastosFijos from './GastosFijos'
 import Tarjetas from './Tarjetas'
 import Registrar from './Registrar'
 import Movimientos from './Movimientos'
@@ -48,6 +49,10 @@ export default function Finanzas() {
 
       <section className="band lav"><div className="wrap">
         <Prestamos c={c} acciones={acciones} cargando={cargando} />
+      </div></section>
+
+      <section className="band"><div className="wrap">
+        <GastosFijos c={c} fijos={datos.fijos} deudas={datos.deudas} acciones={acciones} cargando={cargando} sinTabla={!!datos.sinTablaFijos} />
       </div></section>
 
       <section className="band"><div className="wrap">

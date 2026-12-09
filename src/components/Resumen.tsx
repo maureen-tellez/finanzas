@@ -4,6 +4,7 @@ import { money } from '../lib/fmt'
 export default function Resumen({ c }: { c: Calculo }) {
   const partes: [string, number, string][] = [
     ['Gastado', c.out, 'var(--gastado)'],
+    ['Gastos fijos', c.fijosEfectivo, 'var(--fijos)'],
     ['Por pagar de deudas', c.pendiente, 'var(--lav)'],
     ['Colchón (ahorro)', c.colchon, 'var(--colchon)'],
     ['Libre', Math.max(0, c.libre), 'var(--crema)'],

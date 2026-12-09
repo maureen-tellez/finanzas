@@ -4,7 +4,7 @@
   --olivo: #505A42; --olivo-osc: #3d4532; --lav: #C8BBD6; --lav-fuerte: #9884b3; --crema: #F1E9DA;
   --bg: light-dark(#F8F4EC, #1b1f16); --card: light-dark(#FFFDF8, #262b20); --tinta: light-dark(#2a2f22, #F1E9DA);
   --mute: light-dark(#6b705f, #b5b8a6); --linea: light-dark(#e4dccb, #3a4130); --suave: light-dark(#F1E9DA, #20251b);
-  --gastado: #a7ae93; --colchon: #d8c79e; --no: light-dark(#9b3d4b, #e58a97); --ojo: light-dark(#7d5fa3, #c8bbd6); --si: light-dark(#505A42, #b9c79c);
+  --gastado: #a7ae93; --fijos: #8a93a8; --colchon: #d8c79e; --no: light-dark(#9b3d4b, #e58a97); --ojo: light-dark(#7d5fa3, #c8bbd6); --si: light-dark(#505A42, #b9c79c);
   --serif: 'DM Serif Display', Georgia, serif;
 }
 * { box-sizing: border-box; min-width: 0 }
@@ -113,3 +113,16 @@ code { overflow-wrap: anywhere }
 .pagocuota { background: var(--suave); border-radius: 12px; padding: 12px 14px; margin-top: 12px }
 .aviso-suave { background: color-mix(in srgb, var(--lav) 35%, var(--card)); border-radius: 10px; padding: 8px 12px; margin-top: 8px }
 .tarjeta-pill { margin-left: 6px; font-size: 12px; padding: 1px 8px }
+.totalfijos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; padding: 16px; border-radius: 18px; background: var(--suave) }
+.totalfijos .mediano { font-size: clamp(20px, 5vw, 28px) }
+.fijos { list-style: none; margin: 8px 0 0; padding: 0 }
+.fijos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea) }
+.fijos .nombre { font-weight: 700 }
+.fijos .acciones { grid-column: 1 / -1; display: flex; gap: 18px }
+.fijos .acciones .link { padding: 4px 0; min-height: 36px }
+.fijos .cancelado .nombre, .fijos .cancelado .monto { text-decoration: line-through; color: var(--mute) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.chip { font: inherit; font-size: 15px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--linea); background: var(--card); color: var(--tinta); cursor: pointer }
+.formfijo { margin-top: 14px; max-width: 560px }
+.cancelados { margin-top: 24px }
+.cancelados h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
